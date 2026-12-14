@@ -1,5 +1,9 @@
 # Living ASCII Portrait
 
+[🌐 **View Live Demo**](https://himanshux-codes.github.io/Living-ASCII-Portrait/)
+
+**Turning photographs into living art, one character at a time.**
+
 **Turning photographs into living art, one character at a time.**
 
 Living ASCII Portrait is a small creative coding experiment that transforms ordinary photographs into detailed ASCII portraits. Instead of displaying an image using pixels, it reconstructs the portrait using text characters, brightness levels, and visual patterns.
