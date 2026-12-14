@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Living ASCII Portrait</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Living ASCII Portrait">
+    <canvas id="portrait-canvas"></canvas>
+
+    <!-- Subtle vignette mask only at far edges to blend into pure void -->
+    <div class="void-vignette" aria-hidden="true"></div>
+
+    <!-- Minimal floating upload dropzone overlay (visible only when dragging a file) -->
+    <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+      <div class="drop-frame">
+        <span class="drop-glyph">+</span>
+        <p class="drop-label">Drop portrait photograph</p>
+      </div>
+    </div>
+
+    <!-- Whisper-quiet monochrome controls -->
+    <nav id="controls" class="controls" aria-label="Portrait controls">
+      <label class="ctrl-btn" for="file-input" title="Upload your own portrait photograph">
+        <span class="ctrl-icon" aria-hidden="true">&#8593;</span>
+        <span>Upload</span>
+        <input id="file-input" type="file" accept="image/*" hidden />
+      </label>
+
+      <span class="ctrl-sep" aria-hidden="true">/</span>
+
+      <button id="btn-replay" class="ctrl-btn" type="button" title="Replay reveal animation (R)">
+        <span>Replay</span>
+      </button>
+
+      <span class="ctrl-sep" aria-hidden="true">/</span>
+
+      <button id="btn-zoom" class="ctrl-btn" type="button" title="Toggle camera zoom (Z)" aria-pressed="true">
+        <span>Zoom</span>
+        <span id="zoom-state" class="ctrl-state">On</span>
+      </button>
+
+      <span class="ctrl-sep" aria-hidden="true">/</span>
+
+      <button id="btn-reset" class="ctrl-btn" type="button" title="Reset to default portrait">
+        <span>Reset</span>
+      </button>
+
+      <span class="ctrl-sep" aria-hidden="true">/</span>
+
+      <button id="btn-fullscreen" class="ctrl-btn" type="button" title="Toggle fullscreen (F)" aria-pressed="false">
+        <span>Fullscreen</span>
+      </button>
+    </nav>
+
+    <!-- Subtle transient status whisper (e.g. filename or phase cue) -->
+    <div id="status-whisper" class="status-whisper" aria-live="polite"></div>
+  </main>
+
+  <script defer src="default-portrait.js"></script>
+  <script defer src="ascii-engine.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
+
