@@ -24,6 +24,9 @@
   const dropOverlay = document.getElementById('drop-overlay');
   const statusWhisper = document.getElementById('status-whisper');
 
+  // Default portrait relative path (works on both localhost and GitHub Pages)
+  const DEFAULT_PORTRAIT_PATH = 'assets/himanshu.jpg';
+
   // Timing constants (seconds)
   const PHASE_CLUSTER_END = 1.25;   // Pure glowing particle core breathing & swirling
   const PHASE_REVEAL_END = 5.90;    // Full convergence into detailed portrait
@@ -111,13 +114,15 @@
     return x - Math.floor(x);
   }
 
-  function showWhisper(text) {
+  function showWhisper(text, persistent) {
     statusWhisper.textContent = text;
     statusWhisper.classList.add('is-visible');
     clearTimeout(whisperTimer);
-    whisperTimer = setTimeout(() => {
-      statusWhisper.classList.remove('is-visible');
-    }, 2600);
+    if (!persistent) {
+      whisperTimer = setTimeout(() => {
+        statusWhisper.classList.remove('is-visible');
+      }, 2600);
+    }
   }
 
   function bumpIdleTimer() {
@@ -277,28 +282,56 @@
   function loadImageFromSource(src, label, custom) {
     const img = new Image();
     img.onload = () => {
+      if (!img.naturalWidth || !img.naturalHeight) {
+        const msg = custom ? 'Unable to decode uploaded image' : 'Unable to load default portrait';
+        showWhisper(msg, !currentImage);
+        return;
+      }
+
+      const prevImage = currentImage;
+      const prevCustom = isCustomImage;
       currentImage = img;
       isCustomImage = !!custom;
       userZoomOffset = 0;
-      rebuildPortrait(false);
-      if (label) {
-        showWhisper(label);
+
+      try {
+        rebuildPortrait(false);
+        if (label) {
+          showWhisper(label);
+        } else {
+          statusWhisper.classList.remove('is-visible');
+        }
+      } catch (err) {
+        console.error('Failed to process portrait image:', err);
+        currentImage = prevImage;
+        isCustomImage = prevCustom;
+        showWhisper('Unable to process portrait image', !currentImage);
       }
     };
     img.onerror = () => {
-      showWhisper('Unable to decode image');
+      console.error('Failed to load portrait image from source:', src);
+      const msg = custom ? 'Unable to decode image' : 'Unable to load default portrait';
+      showWhisper(msg, !currentImage);
     };
     img.src = src;
   }
 
   function handleUploadedFile(file) {
-    if (!file || !file.type.startsWith('image/')) {
+    const looksLikeImage = file && (
+      file.type.startsWith('image/') ||
+      /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name || '')
+    );
+    if (!looksLikeImage) {
       showWhisper('Select a portrait image file');
       return;
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
       loadImageFromSource(ev.target.result, file.name, true);
+    };
+    reader.onerror = () => {
+      console.error('FileReader error reading uploaded image:', reader.error);
+      showWhisper('Failed to read image file');
     };
     reader.readAsDataURL(file);
   }
@@ -634,8 +667,8 @@
       btnZoom.setAttribute('aria-pressed', 'true');
       zoomStateLabel.textContent = 'On';
 
-      if (isCustomImage && window.DEFAULT_PORTRAIT_DATA_URI) {
-        loadImageFromSource(window.DEFAULT_PORTRAIT_DATA_URI, 'Reset', false);
+      if (isCustomImage || !currentImage) {
+        loadImageFromSource(DEFAULT_PORTRAIT_PATH, 'Reset', false);
       } else {
         restartReveal();
         showWhisper('Reset');
@@ -731,9 +764,7 @@
     bindEvents();
     bumpIdleTimer();
 
-    if (window.DEFAULT_PORTRAIT_DATA_URI) {
-      loadImageFromSource(window.DEFAULT_PORTRAIT_DATA_URI, '', false);
-    }
+    loadImageFromSource(DEFAULT_PORTRAIT_PATH, '', false);
 
     rafId = requestAnimationFrame(renderFrame);
   }
